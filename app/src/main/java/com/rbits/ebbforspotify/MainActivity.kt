@@ -1,6 +1,11 @@
 package com.rbits.ebbforspotify
 
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
 import android.os.Bundle
+import android.os.IBinder
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -25,6 +30,19 @@ import androidx.compose.ui.unit.dp
 import com.rbits.ebbforspotify.ui.theme.EbbTheme
 
 class MainActivity : ComponentActivity() {
+    private var musicService: MusicService? = null
+
+    private val musicConnection = object : ServiceConnection {
+        override fun onServiceConnected(className: ComponentName, service: IBinder) {
+            val binder = service as MusicService.LocalBinder
+            musicService = binder.getService()
+        }
+
+        override fun onServiceDisconnected(className: ComponentName) {
+            musicService = null
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -33,6 +51,12 @@ class MainActivity : ComponentActivity() {
                 EbbApp()
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val musicServiceIntent = Intent(this, MusicService::class.java)
+        bindService(musicServiceIntent, musicConnection, Context.BIND_AUTO_CREATE)
     }
 }
 
