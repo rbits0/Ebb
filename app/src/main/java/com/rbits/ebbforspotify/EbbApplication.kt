@@ -2,8 +2,8 @@ package com.rbits.ebbforspotify
 
 import android.app.Application
 import android.content.Context
-import com.rbits.ebbforspotify.data.MusicConnection
 import com.rbits.ebbforspotify.data.PlaybackRepository
+import com.rbits.ebbforspotify.data.spotify.SpotifyConnection
 import com.rbits.ebbforspotify.ui.MusicViewModel
 
 class EbbApplication : Application() {
@@ -17,7 +17,7 @@ class EbbApplication : Application() {
 }
 
 class AppContainer(context: Context) {
-    val musicConnection = MusicConnection(context)
-    val playbackRepository = PlaybackRepository(musicConnection)
+    val spotifyConnection = SpotifyConnection(context)
+    val playbackRepository = PlaybackRepository(spotifyConnection)
     val musicViewModelFactory = MusicViewModel.factory(playbackRepository)
 }

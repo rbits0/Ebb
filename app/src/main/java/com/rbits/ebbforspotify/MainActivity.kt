@@ -24,12 +24,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        appContainer.musicConnection.connect()
+        appContainer.spotifyConnection.connect()
     }
 
     override fun onStop() {
         super.onStop()
-        appContainer.musicConnection.disconnect()
+        appContainer.spotifyConnection.disconnect()
     }
 
 }

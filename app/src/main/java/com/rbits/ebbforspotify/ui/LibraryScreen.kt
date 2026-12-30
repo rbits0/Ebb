@@ -10,11 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.rbits.ebbforspotify.data.PlayerState
+import com.rbits.ebbforspotify.data.TrackId
 import com.rbits.ebbforspotify.ui.theme.EbbTheme
 
 @Composable
 fun LibraryScreen(
     playerState: PlayerState,
+    playTrack: (TrackId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val localContext = LocalContext.current
@@ -24,6 +26,11 @@ fun LibraryScreen(
         val spotifyIntent = localContext.packageManager.getLaunchIntentForPackage("com.spotify.music")
         localContext.startActivity(spotifyIntent)
         // Spotify will connect when Ebb is opened again
+    }
+
+    fun playSong() {
+        val trackId = TrackId.Spotify("1k1Bqnv2R0uJXQN4u6LKYt")
+        playTrack(trackId)
     }
 
 
@@ -36,6 +43,13 @@ fun LibraryScreen(
         ) {
             Text("Connect")
         }
+
+        Button(
+            onClick = ::playSong,
+            enabled = playerState.isConnected,
+        ) {
+            Text("Play")
+        }
     }
 
 }
@@ -43,6 +57,6 @@ fun LibraryScreen(
 @Composable
 fun LibraryScreenPreview() {
     EbbTheme {
-        LibraryScreen(playerState = PlayerState())
+        LibraryScreen(playerState = PlayerState(), playTrack = {})
     }
 }

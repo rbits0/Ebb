@@ -12,70 +12,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 
-class MusicConnection(private val context: Context) {
-    private val clientId = "788b776413124a688a208a9cc8a7d25a"
-    private val redirectUri = "http://127.0.0.1:8000/callback"
-    private var spotifyAppRemote: SpotifyAppRemote? = null
-    private val _playerState = MutableStateFlow(PlayerState())
-    val playerState: StateFlow<PlayerState> = _playerState
+abstract class MusicConnection<
+        TrackT: TrackId,
+        PlaylistT: PlaylistId,
+> {
+    abstract val playerState: StateFlow<PlayerState>
 
-    fun connect() {
-        val connectionParams = ConnectionParams.Builder(clientId)
-            .setRedirectUri(redirectUri)
-            .showAuthView(true)
-            .build()
+    abstract fun connect()
+    abstract fun disconnect()
 
-        disconnect()
-        SpotifyAppRemote.connect(
-            context,
-            connectionParams,
-            object : Connector.ConnectionListener {
-                override fun onConnected(appRemote: SpotifyAppRemote) {
-                    if (spotifyAppRemote != null) {
-                        Log.e(TAG, "Already connected")
-                    }
-                    spotifyAppRemote = appRemote
-                    onConnect()
-                }
-
-                override fun onFailure(throwable: Throwable) {
-                    Log.e(TAG, throwable.message, throwable)
-
-                    when (throwable) {
-                        is SpotifyDisconnectedException,
-                        is SpotifyConnectionTerminatedException -> {
-                            onDisconnect()
-                        }
-
-                        else -> {
-                            // TODO: Handle failure
-                            onDisconnect()
-                        }
-                    }
-                }
-            }
-        )
-    }
-
-    fun disconnect() {
-        if (spotifyAppRemote == null) return
-        SpotifyAppRemote.disconnect(spotifyAppRemote)
-        onDisconnect()
-    }
-
-    private fun onConnect() {
-        _playerState.update {
-            it.copy(isConnected = true)
-        }
-        Log.i(TAG, "Connected to Spotify")
-    }
-
-    private fun onDisconnect() {
-        spotifyAppRemote = null
-        _playerState.update {
-            it.copy(isConnected = false)
-        }
-        Log.i(TAG, "Disconnected from Spotify")
-    }
-
+    abstract fun playTrack(trackId: TrackT)
 }

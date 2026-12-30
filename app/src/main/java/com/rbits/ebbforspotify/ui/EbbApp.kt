@@ -59,6 +59,7 @@ fun EbbApp(
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             LibraryScreen(
                 playerState = playerState,
+                playTrack = musicViewModel::playTrack,
                 modifier = Modifier.padding(innerPadding),
             )
         }
