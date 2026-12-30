@@ -1,0 +1,48 @@
+package com.rbits.ebbforspotify.ui
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
+import com.rbits.ebbforspotify.data.PlayerState
+import com.rbits.ebbforspotify.ui.theme.EbbTheme
+
+@Composable
+fun LibraryScreen(
+    playerState: PlayerState,
+    modifier: Modifier = Modifier,
+) {
+    val localContext = LocalContext.current
+
+    // Spotify won't connect if it is not running in the background
+    fun openMusicApp() {
+        val spotifyIntent = localContext.packageManager.getLaunchIntentForPackage("com.spotify.music")
+        localContext.startActivity(spotifyIntent)
+        // Spotify will connect when Ebb is opened again
+    }
+
+
+    Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
+        Button(
+            onClick = ::openMusicApp,
+            enabled = !playerState.isConnected,
+            modifier = Modifier
+                .padding(innerPadding),
+        ) {
+            Text("Connect")
+        }
+    }
+
+}
+@Preview(showBackground = true)
+@Composable
+fun LibraryScreenPreview() {
+    EbbTheme {
+        LibraryScreen(playerState = PlayerState())
+    }
+}
