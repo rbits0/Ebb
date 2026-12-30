@@ -43,14 +43,19 @@ class MainActivity : ComponentActivity() {
             musicService = binder.getService()
             (applicationContext as EbbApplication).appContainer.musicService = musicService
             musicService?.connect()
-            Log.i(TAG, "musicService bound")
+            Log.i(TAG, "musicService connected")
         }
 
         override fun onServiceDisconnected(className: ComponentName) {
-            musicService?.disconnect()
-            musicService = null
-            (applicationContext as EbbApplication).appContainer.musicService = null
+            onMusicServiceDisconnected()
         }
+    }
+
+    fun onMusicServiceDisconnected() {
+        musicService?.disconnect()
+        musicService = null
+        (applicationContext as EbbApplication).appContainer.musicService = null
+        Log.i(TAG, "musicService disconnected")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,6 +77,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         unbindService(musicConnection)
+        onMusicServiceDisconnected()
     }
 }
 
@@ -129,7 +135,7 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
         onClick = {
             (localContext.applicationContext as EbbApplication).appContainer
                 .musicService
-                ?.authorise()
+                ?.openMusicApp()
         },
         modifier = modifier,
     ) { }

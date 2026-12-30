@@ -25,10 +25,11 @@ class MusicService : Service() {
         return binder
     }
 
-    fun authorise() {
+    // Spotify won't connect if it is not running in the background
+    fun openMusicApp() {
         val spotifyIntent = packageManager.getLaunchIntentForPackage("com.spotify.music")
         startActivity(spotifyIntent)
-        connect()
+        // connect() will run when Ebb is opened again
     }
 
     fun connect() {
@@ -37,9 +38,12 @@ class MusicService : Service() {
             .showAuthView(true)
             .build()
 
-        SpotifyAppRemote.disconnect(spotifyAppRemote)
+        disconnect()
         SpotifyAppRemote.connect(this, connectionParams, object : Connector.ConnectionListener {
             override fun onConnected(appRemote: SpotifyAppRemote) {
+                if (spotifyAppRemote != null) {
+                    Log.e(TAG, "Already connected")
+                }
                 spotifyAppRemote = appRemote
                 Log.i(TAG, "Connected to Spotify")
             }
@@ -62,6 +66,7 @@ class MusicService : Service() {
     }
 
     fun disconnect() {
+        if (spotifyAppRemote == null) return
         SpotifyAppRemote.disconnect(spotifyAppRemote)
         onDisconnect()
     }
