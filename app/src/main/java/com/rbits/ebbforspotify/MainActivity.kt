@@ -6,12 +6,14 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Bundle
 import android.os.IBinder
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -23,11 +25,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.rbits.ebbforspotify.ui.theme.EbbTheme
+
+const val TAG: String = "com.rbits.ebbforspotify"
 
 class MainActivity : ComponentActivity() {
     private var musicService: MusicService? = null
@@ -36,10 +41,15 @@ class MainActivity : ComponentActivity() {
         override fun onServiceConnected(className: ComponentName, service: IBinder) {
             val binder = service as MusicService.LocalBinder
             musicService = binder.getService()
+            (applicationContext as EbbApplication).appContainer.musicService = musicService
+            musicService?.connect()
+            Log.i(TAG, "musicService bound")
         }
 
         override fun onServiceDisconnected(className: ComponentName) {
+            musicService?.disconnect()
             musicService = null
+            (applicationContext as EbbApplication).appContainer.musicService = null
         }
     }
 
@@ -57,6 +67,11 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         val musicServiceIntent = Intent(this, MusicService::class.java)
         bindService(musicServiceIntent, musicConnection, Context.BIND_AUTO_CREATE)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        unbindService(musicConnection)
     }
 }
 
@@ -103,10 +118,21 @@ enum class AppDestinations(
 
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+    val localContext = LocalContext.current
+
+//    Text(
+//        text = "Hello $name!",
+//        modifier = modifier
+//    )
+
+    Button(
+        onClick = {
+            (localContext.applicationContext as EbbApplication).appContainer
+                .musicService
+                ?.authorise()
+        },
+        modifier = modifier,
+    ) { }
 }
 
 @Preview(showBackground = true)
