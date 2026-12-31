@@ -3,10 +3,11 @@ package com.rbits.ebbforspotify.data.spotify
 import android.content.Context
 import android.util.Log
 import com.rbits.ebbforspotify.TAG
+import com.rbits.ebbforspotify.data.IncompatibleSourceException
 import com.rbits.ebbforspotify.data.MusicConnection
 import com.rbits.ebbforspotify.data.PlayerState
-import com.rbits.ebbforspotify.data.PlaylistId
-import com.rbits.ebbforspotify.data.TrackId
+import com.rbits.ebbforspotify.data.Source
+import com.rbits.ebbforspotify.data.database.model.Track
 import com.spotify.android.appremote.api.ConnectionParams
 import com.spotify.android.appremote.api.Connector
 import com.spotify.android.appremote.api.SpotifyAppRemote
@@ -16,9 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 
-class SpotifyConnection(private val context: Context) :
-    MusicConnection<TrackId.Spotify, PlaylistId.Spotify>()
-{
+class SpotifyConnection(private val context: Context) : MusicConnection() {
     private val clientId = "788b776413124a688a208a9cc8a7d25a"
     private val redirectUri = "http://127.0.0.1:8000/callback"
     private var spotifyAppRemote: SpotifyAppRemote? = null
@@ -64,8 +63,11 @@ class SpotifyConnection(private val context: Context) :
         onDisconnect()
     }
 
-    override fun playTrack(trackId: TrackId.Spotify) {
-        spotifyAppRemote?.playerApi?.play("spotify:track:${trackId.id}")
+    override fun playTrack(track: Track) {
+        if (track.source != Source.Spotify) {
+            throw IncompatibleSourceException()
+        }
+        spotifyAppRemote?.playerApi?.play("spotify:track:${track.id}")
     }
 
     private fun onConnect() {

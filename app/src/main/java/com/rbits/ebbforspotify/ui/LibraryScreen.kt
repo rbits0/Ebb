@@ -10,13 +10,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.rbits.ebbforspotify.data.PlayerState
-import com.rbits.ebbforspotify.data.TrackId
+import com.rbits.ebbforspotify.data.Source
+import com.rbits.ebbforspotify.data.database.model.Track
 import com.rbits.ebbforspotify.ui.theme.EbbTheme
 
 @Composable
 fun LibraryScreen(
     playerState: PlayerState,
-    playTrack: (TrackId) -> Unit,
+    playTrack: (Track) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val localContext = LocalContext.current
@@ -29,8 +30,9 @@ fun LibraryScreen(
     }
 
     fun playSong() {
-        val trackId = TrackId.Spotify("1k1Bqnv2R0uJXQN4u6LKYt")
-        playTrack(trackId)
+        val trackId = "1k1Bqnv2R0uJXQN4u6LKYt"
+        val track = Track(trackId, Source.Spotify, "", "", Source.Spotify, 0, null)
+        playTrack(track)
     }
 
 
